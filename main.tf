@@ -59,3 +59,21 @@ resource "local_file" "private_key_pem" {
   content         = tls_private_key.windows_key.private_key_pem
   file_permission = "0600"
 }
+# --- 2台目のWindows Server（ドメイン参加テスト用クライアント）を追加 ---
+resource "aws_instance" "windows_client" {
+  ami           = data.aws_ami.windows_latest.id
+  instance_type = "t2.micro" # 無料枠対象
+
+  # 1台目と同じキーペアを使い回す
+  key_name = aws_key_pair.windows_keypair.key_name 
+
+  root_block_device {
+    volume_size           = 30 # 無料枠の上限
+    volume_type           = "gp3"
+    delete_on_termination = true
+  }
+
+  tags = {
+    Name = "Windows-Client-PC"
+  }
+}
